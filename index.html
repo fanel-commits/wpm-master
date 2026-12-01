@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeFlow — Modern Typing Speed Test</title>
+    <!-- Google Fonts: Inter for UI, JetBrains Mono for Typing Engine -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Dark Mode (Default) */
+            --bg-primary: #0f1115;
+            --bg-secondary: #161920;
+            --bg-tertiary: #1f242e;
+            --text-primary: #e2e8f0;
+            --text-secondary: #64748b;
+            --text-muted: #475569;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.25);
+            --correct: #e2e8f0;
+            --correct-subtle: #94a3b8;
+            --error: #f43f5e;
+            --error-bg: rgba(244, 63, 94, 0.15);
+            --success: #10b981;
+            --border: rgba(255, 255, 255, 0.06);
+            --shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #94a3b8;
+            --text-muted: #cbd5e1;
+            --accent: #0284c7;
+            --accent-glow: rgba(2, 132, 199, 0.2);
+            --correct: #0f172a;
+            --correct-subtle: #475569;
+            --error: #e11d48;
+            --error-bg: rgba(225, 29, 72, 0.12);
+            --success: #059669;
+            --border: rgba(15, 23, 42, 0.08);
+            --shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Header / Navbar */
+        header {
+            width: 100%;
+            max-width: 1050px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.35rem;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--accent), #818cf8);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .pb-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .pb-badge span.val {
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+        }
+
+        .icon-btn {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .icon-btn.active {
+            color: var(--accent);
+        }
+
+        /* Main Workspace */
+        main {
+            width: 100%;
+            max-width: 960px;
+            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            justify-content: center;
+        }
+
+        /* Control Bar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .time-selector {
+            display: flex;
+            background-color: var(--bg-secondary);
+            padding: 0.3rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            gap: 0.25rem;
+        }
+
+        .time-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.45rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .time-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .time-btn.active {
+            background-color: var(--bg-tertiary);
+            color: var(--accent);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Live Telemetry Bar */
+        .live-stats {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-pill {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .stat-pill .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .stat-pill .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .stat-pill.timer .value {
+            color: var(--accent);
+        }
+
+        /* Typing Box Container */
+        .typing-wrapper {
+            position: relative;
+            width: 100%;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+            cursor: text;
+        }
+
+        .typing-wrapper.focused {
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        /* Blur Overlay when unfocused */
+        .focus-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 17, 21, 0.65);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.95rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 10;
+        }
+
+        [data-theme="light"] .focus-overlay {
+            background: rgba(248, 250, 252, 0.75);
+        }
+
+        .typing-wrapper:not(.focused) .focus-overlay {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #hidden-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 1px;
+            height: 1px;
+        }
+
+        .words-viewport {
+            position: relative;
+            height: 144px; /* Fits exactly 3 lines of 48px line-height */
+            overflow: hidden;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.65rem;
+            line-height: 48px;
+            letter-spacing: 0.01em;
+        }
+
+        .words-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 0.65em;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .word {
+            display: inline-flex;
+            position: relative;
+        }
+
+        .word.error-word {
+            text-decoration: underline;
+            text-decoration-color: var(--error);
+            text-decoration-thickness: 2px;
+            text-underline-offset: 6px;
+        }
+
+        .letter {
+            color: var(--text-secondary);
+            position: relative;
+            transition: color 0.08s ease;
+        }
+
+        .letter.correct {
+            color: var(--correct);
+        }
+
+        .letter.incorrect {
+            color: var(--error);
+            background-color: var(--error-bg);
+            border-radius: 3px;
+        }
+
+        .letter.extra {
+            color: var(--error);
+            opacity: 0.85;
+            background-color: var(--error-bg);
+            border-radius: 3px;
+        }
+
+        /* Smooth Caret */
+        #caret {
+            position: absolute;
+            width: 2.5px;
+            height: 30px;
+            background-color: var(--accent);
+            border-radius: 2px;
+            top: 9px;
+            left: 0;
+            transition: transform 0.09s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 0 10px var(--accent);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        #caret.blink {
+            animation: caretBlink 1.05s infinite;
+        }
+
+        @keyframes caretBlink {
+            0%, 45% { opacity: 1; }
+            50%, 95% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        /* Action Footer inside Workspace */
+        .workspace-actions {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .restart-btn {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.65rem 1.25rem;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .restart-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent);
+            background-color: var(--bg-tertiary);
+        }
+
+        .shortcut-hint {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        kbd {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 0.15rem 0.45rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        /* Results Screen */
+        .results-card {
+            display: none;
+            width: 100%;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .results-card.visible {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .results-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .results-title p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .new-record-badge {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(56, 189, 248, 0.15));
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            animation: pulseGlow 2s infinite;
+        }
+
+        .new-record-badge.show {
+            display: inline-flex;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.3); }
+            50% { box-shadow: 0 0 18px 2px rgba(16, 185, 129, 0.25); }
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .metric-box {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .metric-box.primary {
+            background: linear-gradient(145deg, var(--bg-tertiary), rgba(56, 189, 248, 0.08));
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.6rem;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--text-primary);
+        }
+
+        .metric-box.primary .metric-value {
+            color: var(--accent);
+        }
+
+        .metric-sub {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .results-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #090d16;
+            border: none;
+            padding: 0.85rem 1.75rem;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+
+        [data-theme="light"] .btn-primary {
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        /* Footer */
+        footer {
+            width: 100%;
+            max-width: 1050px;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .words-viewport {
+                font-size: 1.35rem;
+            }
+            .typing-wrapper {
+                padding: 1.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .live-stats {
+                justify-content: space-between;
+            }
+            .stat-pill {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Header -->
+    <header>
+        <a href="#" class="brand" onclick="resetTest(); return false;">
+            <div class="brand-icon">tf</div>
+            <span>TypeFlow</span>
+        </a>
+
+        <div class="header-controls">
+            <div class="pb-badge" title="Your all-time highest WPM">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                    <path d="M4 22h16"></path>
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+                <span>Personal Best:</span>
+                <span class="val" id="pb-display">0 WPM</span>
+            </div>
+
+            <button class="icon-btn active" id="sound-toggle" title="Toggle Keystroke Audio" aria-label="Toggle Sound">
+                <svg id="sound-on-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="sound-off-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+            </button>
+
+            <button class="icon-btn" id="theme-toggle" title="Switch Theme" aria-label="Switch Theme">
+                <svg id="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg id="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main>
+        <!-- Active Typing Interface -->
+        <div id="test-section" style="width: 100%;">
+            <div class="toolbar">
+                <div class="time-selector" role="group" aria-label="Test Duration">
+                    <button class="time-btn" data-time="15">15s</button>
+                    <button class="time-btn active" data-time="30">30s</button>
+                    <button class="time-btn" data-time="60">60s</button>
+                </div>
+
+                <div class="live-stats">
+                    <div class="stat-pill">
+                        <span class="label">WPM</span>
+                        <span class="value" id="live-wpm">0</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="label">Accuracy</span>
+                        <span class="value" id="live-acc">100%</span>
+                    </div>
+                    <div class="stat-pill timer">
+                        <span class="label">Time</span>
+                        <span class="value" id="live-timer">30s</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-wrapper focused" id="typing-wrapper">
+                <div class="focus-overlay" id="focus-overlay">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+                    </svg>
+                    <span>Click here or press any key to focus</span>
+                </div>
+
+                <input type="text" id="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+                <div class="words-viewport" id="words-viewport">
+                    <div id="caret" class="blink"></div>
+                    <div class="words-container" id="words-container"></div>
+                </div>
+            </div>
+
+            <div class="workspace-actions">
+                <button class="restart-btn" id="restart-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    Restart Test
+                </button>
+                <div class="shortcut-hint">
+                    Press <kbd>Tab</kbd> to restart anytime
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <section class="results-card" id="results-section">
+            <div class="results-header">
+                <div class="results-title">
+                    <h2>Test Complete</h2>
+                    <p id="result-subtitle">30 seconds • English Standard</p>
+                </div>
+                <div class="new-record-badge" id="new-record-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    New Personal Record!
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-box primary">
+                    <span class="metric-label">Net WPM</span>
+                    <span class="metric-value" id="final-wpm">0</span>
+                    <span class="metric-sub" id="raw-wpm-sub">Raw: 0 WPM</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">Accuracy</span>
+                    <span class="metric-value" id="final-acc">100%</span>
+                    <span class="metric-sub">Keystroke precision</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">Characters (CPM)</span>
+                    <span class="metric-value" id="final-cpm">0</span>
+                    <span class="metric-sub" id="char-breakdown">0 correct / 0 err</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">Errors</span>
+                    <span class="metric-value" id="final-errors">0</span>
+                    <span class="metric-sub">Missed keystrokes</span>
+                </div>
+            </div>
+
+            <div class="results-footer">
+                <div class="shortcut-hint">
+                    Press <kbd>Tab</kbd> or <kbd>Enter</kbd> to play again
+                </div>
+                <button class="btn-primary" id="play-again-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    Play Again
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div>English Dictionary • Standard 5-char WPM Formula</div>
+        <div>TypeFlow Engine v1.0</div>
+    </footer>
+
+    <script>
+        // Curated list of 300+ common, rhythmic English words
+        const WORD_LIST = [
+            "the", "be", "to", "of", "and", "a", "in", "that", "have", "it",
+            "for", "not", "on", "with", "he", "as", "you", "do", "at", "this",
+            "but", "his", "by", "from", "they", "we", "say", "her", "she", "or",
+            "an", "will", "my", "one", "all", "would", "there", "their", "what", "so",
+            "up", "out", "if", "about", "who", "get", "which", "go", "me", "when",
+            "make", "can", "like", "time", "no", "just", "him", "know", "take", "people",
+            "into", "year", "your", "good", "some", "could", "them", "see", "other", "than",
+            "then", "now", "look", "only", "come", "its", "over", "think", "also", "back",
+            "after", "use", "two", "how", "our", "work", "first", "well", "way", "even",
+            "new", "want", "because", "any", "these", "give", "day", "most", "us", "world",
+            "system", "program", "question", "during", "always", "however", "point", "large", "small", "place",
+            "number", "group", "problem", "fact", "hand", "part", "child", "eye", "woman", "life",
+            "case", "week", "company", "where", "right", "still", "between", "should", "home", "under",
+            "water", "room", "mother", "area", "money", "story", "young", "month", "different", "lot",
+            "study", "book", "word", "business", "issue", "side", "kind", "head", "house", "service",
+            "friend", "father", "power", "hour", "game", "line", "end", "member", "law", "car",
+            "city", "community", "name", "team", "minute", "idea", "kid", "body", "information", "nothing",
+            "ago", "lead", "social", "understand", "whether", "watch", "together", "follow", "around", "parent",
+            "stop", "face", "anything", "create", "public", "already", "speak", "others", "read", "level",
+            "allow", "add", "office", "spend", "door", "health", "person", "art", "sure", "such",
+            "war", "history", "party", "within", "grow", "result", "open", "change", "morning", "walk",
+            "reason", "low", "win", "research", "girl", "guy", "early", "food", "before", "moment",
+            "himself", "air", "teacher", "force", "offer", "enough", "both", "education", "across", "although",
+            "remember", "foot", "second", "boy", "maybe", "toward", "able", "age", "policy", "everything",
+            "love", "process", "music", "including", "consider", "appear", "actually", "buy", "probably", "human",
+            "wait", "serve", "market", "die", "send", "expect", "sense", "build", "stay", "fall",
+            "nation", "plan", "cut", "college", "interest", "death", "course", "someone", "experience", "behind",
+            "reach", "local", "kill", "six", "remain", "effect", "suggest", "class", "control", "raise",
+            "care", "perhaps", "little", "late", "hard", "field", "else", "pass", "former", "sell",
+            "major", "sometimes", "require", "along", "development", "themselves", "report", "role", "better", "economic",
+            "effort", "decide", "rate", "strong", "possible", "heart", "leader", "light", "voice", "whole",
+            "police", "mind", "finally", "pull", "return", "free", "military", "price", "less", "according",
+            "decision", "explain", "son", "hope", "develop", "view", "relationship", "carry", "town", "road",
+            "drive", "arm", "true", "federal", "break", "difference", "thank", "receive", "value", "international",
+            "building", "action", "full", "model", "join", "season", "society", "tax", "director", "position"
+        ];
+
+        // DOM Elements
+        const wordsContainer = document.getElementById('words-container');
+        const wordsViewport = document.getElementById('words-viewport');
+        const hiddenInput = document.getElementById('hidden-input');
+        const typingWrapper = document.getElementById('typing-wrapper');
+        const caret = document.getElementById('caret');
+        const liveWpmEl = document.getElementById('live-wpm');
+        const liveAccEl = document.getElementById('live-acc');
+        const liveTimerEl = document.getElementById('live-timer');
+        const pbDisplayEl = document.getElementById('pb-display');
+        const timeBtns = document.querySelectorAll('.time-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const testSection = document.getElementById('test-section');
+        const resultsSection = document.getElementById('results-section');
+        const themeToggle = document.getElementById('theme-toggle');
+        const soundToggle = document.getElementById('sound-toggle');
+
+        // App State
+        let selectedDuration = 30;
+        let timeLeft = 30;
+        let timerInterval = null;
+        let startTime = null;
+        let isRunning = false;
+        let isFinished = false;
+
+        let words = [];
+        let wordElements = [];
+        let currentWordIndex = 0;
+        let currentInput = '';
+
+        // Accurate Keystroke Telemetry
+        let correctKeystrokes = 0;
+        let totalKeystrokes = 0;
+        let totalErrors = 0;
+        let currentLineOffset = 0;
+
+        // Preferences
+        let soundEnabled = localStorage.getItem('typeflow_sound') !== 'false';
+        let personalBest = parseInt(localStorage.getItem('typeflow_pb') || '0', 10);
+
+        // Web Audio API Synthesizer (Zero external dependencies)
+        let audioCtx = null;
+        function playKeySound(isError = false) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                if (isError) {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(90, audioCtx.currentTime + 0.06);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                } else {
+                    osc.type = 'sine';
+                    const pitch = 520 + Math.random() * 80;
+                    osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.035);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+                }
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.07);
+            } catch (e) {
+                // Ignore audio errors on restricted browsers
+            }
+        }
+
+        function playSuccessSound() {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
+                    gain.gain.setValueAtTime(0.07, audioCtx.currentTime + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + idx * 0.08);
+                    osc.stop(audioCtx.currentTime + idx * 0.08 + 0.32);
+                });
+            } catch (e) {}
+        }
+
+        // Initialize Theme & UI
+        function initSettings() {
+            const savedTheme = localStorage.getItem('typeflow_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcons(savedTheme);
+            updateSoundIcons();
+            pbDisplayEl.textContent = `${personalBest} WPM`;
+        }
+
+        function updateThemeIcons(theme) {
+            document.getElementById('sun-icon').style.display = theme === 'dark' ? 'block' : 'none';
+            document.getElementById('moon-icon').style.display = theme === 'light' ? 'block' : 'none';
+        }
+
+        function updateSoundIcons() {
+            soundToggle.classList.toggle('active', soundEnabled);
+            document.getElementById('sound-on-icon').style.display = soundEnabled ? 'block' : 'none';
+            document.getElementById('sound-off-icon').style.display = soundEnabled ? 'none' : 'block';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('typeflow_theme', next);
+            updateThemeIcons(next);
+            focusInput();
+        });
+
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('typeflow_sound', soundEnabled);
+            updateSoundIcons();
+            if (soundEnabled) playKeySound(false);
+            focusInput();
+        });
+
+        // Generate random word batch
+        function generateWords(count = 120) {
+            const result = [];
+            let lastWord = '';
+            for (let i = 0; i < count; i++) {
+                let candidate;
+                do {
+                    candidate = WORD_LIST[Math.floor(Math.random() * WORD_LIST.length)];
+                } while (candidate === lastWord);
+                lastWord = candidate;
+                result.push(candidate);
+            }
+            return result;
+        }
+
+        function appendWords(count = 60) {
+            const newWords = generateWords(count);
+            words.push(...newWords);
+
+            newWords.forEach((wordStr) => {
+                const wordDiv = document.createElement('div');
+                wordDiv.className = 'word';
+                for (let char of wordStr) {
+                    const span = document.createElement('span');
+                    span.className = 'letter';
+                    span.textContent = char;
+                    wordDiv.appendChild(span);
+                }
+                wordsContainer.appendChild(wordDiv);
+                wordElements.push(wordDiv);
+            });
+        }
+
+        function renderInitialWords() {
+            wordsContainer.innerHTML = '';
+            wordsContainer.style.transform = 'translateY(0px)';
+            words = [];
+            wordElements = [];
+            currentLineOffset = 0;
+            appendWords(140);
+            updateCaretPosition();
+        }
+
+        // Caret Positioning & Smooth Auto-Scroll
+        function updateCaretPosition() {
+            const activeWordEl = wordElements[currentWordIndex];
+            if (!activeWordEl) return;
+
+            const viewportRect = wordsViewport.getBoundingClientRect();
+            const wordRect = activeWordEl.getBoundingClientRect();
+
+            // Check if word wrapped to a lower line (line-height = 48px)
+            const relativeTop = wordRect.top - viewportRect.top;
+            if (relativeTop >= 96) {
+                currentLineOffset += 48;
+                wordsContainer.style.transform = `translateY(-${currentLineOffset}px)`;
+                // Recalculate after transform shift
+                requestAnimationFrame(updateCaretPosition);
+                return;
+            }
+
+            const letters = activeWordEl.querySelectorAll('.letter');
+            let targetX = 0;
+            let targetY = wordRect.top - viewportRect.top + 9;
+
+            if (currentInput.length === 0) {
+                targetX = wordRect.left - viewportRect.left;
+            } else if (currentInput.length <= letters.length) {
+                const lastTypedLetter = letters[currentInput.length - 1];
+                const letterRect = lastTypedLetter.getBoundingClientRect();
+                targetX = letterRect.right - viewportRect.left;
+            } else {
+                const lastLetter = letters[letters.length - 1];
+                const letterRect = lastLetter.getBoundingClientRect();
+                targetX = letterRect.right - viewportRect.left;
+            }
+
+            caret.style.transform = `translate(${targetX}px, ${targetY - 9}px)`;
+        }
+
+        // Start Timer
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            startTime = performance.now();
+            caret.classList.remove('blink');
+
+            timerInterval = setInterval(() => {
+                const elapsedSec = Math.floor((performance.now() - startTime) / 1000);
+                timeLeft = Math.max(0, selectedDuration - elapsedSec);
+                liveTimerEl.textContent = `${timeLeft}s`;
+
+                updateLiveMetrics();
+
+                if (timeLeft <= 0) {
+                    finishTest();
+                }
+            }, 150);
+        }
+
+        // Real-time WPM & Accuracy Calculation
+        function updateLiveMetrics() {
+            if (!startTime) return;
+            const elapsedMinutes = Math.max((performance.now() - startTime) / 60000, 1 / 60);
+            
+            // Standard WPM: (Correct characters / 5) / minutes elapsed
+            const netWpm = Math.round((correctKeystrokes / 5) / elapsedMinutes);
+            const accuracy = totalKeystrokes > 0 
+                ? Math.round((correctKeystrokes / totalKeystrokes) * 100) 
+                : 100;
+
+            liveWpmEl.textContent = netWpm;
+            liveAccEl.textContent = `${accuracy}%`;
+        }
+
+        // Handle Typing Input
+        hiddenInput.addEventListener('input', (e) => {
+            if (isFinished) return;
+
+            const val = hiddenInput.value;
+            if (!isRunning && val.length > 0) {
+                startTimer();
+            }
+
+            // Ensure infinite word stream
+            if (words.length - currentWordIndex < 45) {
+                appendWords(60);
+            }
+
+            const targetWord = words[currentWordIndex];
+            const activeWordEl = wordElements[currentWordIndex];
+
+            // Spacebar pressed -> Move to next word
+            if (val.endsWith(' ')) {
+                const typedWord = val.trim();
+                if (typedWord.length === 0) {
+                    hiddenInput.value = '';
+                    return;
+                }
+
+                totalKeystrokes++;
+                if (typedWord === targetWord) {
+                    correctKeystrokes++;
+                    playKeySound(false);
+                } else {
+                    activeWordEl.classList.add('error-word');
+                    // Count missing characters as errors if skipped early
+                    if (typedWord.length < targetWord.length) {
+                        totalErrors += (targetWord.length - typedWord.length);
+                    }
+                    playKeySound(true);
+                }
+
+                currentWordIndex++;
+                currentInput = '';
+                hiddenInput.value = '';
+                updateCaretPosition();
+                updateLiveMetrics();
+                return;
+            }
+
+            // Determine if character was added or deleted
+            const isAddition = val.length > currentInput.length;
+            if (isAddition) {
+                const newCharIndex = val.length - 1;
+                const typedChar = val[newCharIndex];
+                const expectedChar = targetWord[newCharIndex];
+
+                totalKeystrokes++;
+                if (typedChar === expectedChar) {
+                    correctKeystrokes++;
+                    playKeySound(false);
+                } else {
+                    totalErrors++;
+                    playKeySound(true);
+                }
+            } else {
+                playKeySound(false);
+            }
+
+            currentInput = val;
+            renderWordState(activeWordEl, targetWord, currentInput);
+            updateCaretPosition();
+            updateLiveMetrics();
+        });
+
+        function renderWordState(wordEl, targetWord, typed) {
+            // Remove previously appended extra error letters
+            wordEl.querySelectorAll('.letter.extra').forEach(el => el.remove());
+
+            const baseLetters = wordEl.querySelectorAll('.letter');
+            baseLetters.forEach((span, idx) => {
+                span.classList.remove('correct', 'incorrect');
+                if (idx < typed.length) {
+                    if (typed[idx] === targetWord[idx]) {
+                        span.classList.add('correct');
+                    } else {
+                        span.classList.add('incorrect');
+                    }
+                }
+            });
+
+            // Render overflow characters if user types beyond word length
+            if (typed.length > targetWord.length) {
+                const extraChars = typed.slice(targetWord.length);
+                for (let ch of extraChars) {
+                    const extraSpan = document.createElement('span');
+                    extraSpan.className = 'letter extra';
+                    extraSpan.textContent = ch;
+                    wordEl.appendChild(extraSpan);
+                }
+            }
+        }
+
+        // Complete Test & Show Analytics
+        function finishTest() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isFinished = true;
+            hiddenInput.blur();
+
+            const durationMinutes = selectedDuration / 60;
+            const netWpm = Math.round((correctKeystrokes / 5) / durationMinutes);
+            const rawWpm = Math.round((totalKeystrokes / 5) / durationMinutes);
+            const cpm = Math.round(correctKeystrokes / durationMinutes);
+            const accuracy = totalKeystrokes > 0 
+                ? Math.round((correctKeystrokes / totalKeystrokes) * 100) 
+                : 0;
+
+            // Populate Results
+            document.getElementById('result-subtitle').textContent = `${selectedDuration} seconds • English Standard`;
+            document.getElementById('final-wpm').textContent = netWpm;
+            document.getElementById('raw-wpm-sub').textContent = `Raw: ${rawWpm} WPM`;
+            document.getElementById('final-acc').textContent = `${accuracy}%`;
+            document.getElementById('final-cpm').textContent = cpm;
+            document.getElementById('char-breakdown').textContent = `${correctKeystrokes} valid / ${totalErrors} err`;
+            document.getElementById('final-errors').textContent = totalErrors;
+
+            // Check Personal Record
+            const newRecordBadge = document.getElementById('new-record-badge');
+            if (netWpm > personalBest && netWpm > 0) {
+                personalBest = netWpm;
+                localStorage.setItem('typeflow_pb', personalBest);
+                pbDisplayEl.textContent = `${personalBest} WPM`;
+                newRecordBadge.classList.add('show');
+                playSuccessSound();
+                triggerConfetti();
+            } else {
+                newRecordBadge.classList.remove('show');
+            }
+
+            // Switch Views
+            testSection.style.display = 'none';
+            resultsSection.classList.add('visible');
+        }
+
+        // Reset Test State
+        function resetTest() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isFinished = false;
+            startTime = null;
+            timeLeft = selectedDuration;
+            currentWordIndex = 0;
+            currentInput = '';
+            correctKeystrokes = 0;
+            totalKeystrokes = 0;
+            totalErrors = 0;
+
+            liveTimerEl.textContent = `${selectedDuration}s`;
+            liveWpmEl.textContent = '0';
+            liveAccEl.textContent = '100%';
+            hiddenInput.value = '';
+            caret.classList.add('blink');
+
+            resultsSection.classList.remove('visible');
+            testSection.style.display = 'block';
+
+            renderInitialWords();
+            focusInput();
+        }
+
+        // Duration Selector
+        timeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                timeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedDuration = parseInt(btn.dataset.time, 10);
+                resetTest();
+            });
+        });
+
+        // Focus Management
+        function focusInput() {
+            if (isFinished) return;
+            hiddenInput.focus();
+            typingWrapper.classList.add('focused');
+        }
+
+        typingWrapper.addEventListener('click', focusInput);
+
+        hiddenInput.addEventListener('focus', () => {
+            typingWrapper.classList.add('focused');
+        });
+
+        hiddenInput.addEventListener('blur', () => {
+            if (!isFinished) {
+                typingWrapper.classList.remove('focused');
+            }
+        });
+
+        // Global Keyboard Shortcuts (Tab / Enter / Auto-focus on typing)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                resetTest();
+                return;
+            }
+
+            if (isFinished && e.key === 'Enter') {
+                e.preventDefault();
+                resetTest();
+                return;
+            }
+
+            // Auto-focus input if user starts typing anywhere while unfocused
+            if (!isFinished && document.activeElement !== hiddenInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                if (e.key.length === 1) {
+                    focusInput();
+                }
+            }
+        });
+
+        restartBtn.addEventListener('click', resetTest);
+        playAgainBtn.addEventListener('click', resetTest);
+        window.addEventListener('resize', updateCaretPosition);
+
+        // Subtle Celebration Confetti for New Personal Record
+        function triggerConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#38bdf8', '#10b981', '#818cf8', '#f472b6', '#fbbf24'];
+            const particles = Array.from({ length: 75 }, () => ({
+                x: canvas.width / 2,
+                y: canvas.height / 2 + 40,
+                vx: (Math.random() - 0.5) * 14,
+                vy: (Math.random() - 1.2) * 12,
+                size: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                alpha: 1,
+                rotation: Math.random() * 360
+            }));
+
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+
+                particles.forEach(p => {
+                    if (p.alpha <= 0) return;
+                    active = true;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35; // gravity
+                    p.alpha -= 0.014;
+                    p.rotation += 5;
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                });
+
+                frame++;
+                if (active && frame < 140) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        // Boot Application
+        initSettings();
+        renderInitialWords();
+        window.onload = () => focusInput();
+    </script>
+</body>
+</html>
